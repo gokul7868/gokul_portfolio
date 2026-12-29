@@ -192,7 +192,7 @@ footer>p{display:flex;flex-wrap:wrap;gap:0 32px;align-items:center;justify-conte
 /* about, work, process: he stands behind the card */
 .m #about .copy{display:contents}.m #about h2{margin:14px 0 8px;order:-1}.m #about .photo{--cut:.34}.m #facts{gap:0 18px}.m #facts div{padding:7px 0}
 .m #work .copy{display:contents}.m #work h2{margin:14px 0 4px;order:-2}.m .show{order:-1;padding:0}.m .show .photo{--cut:.45}
-@media(max-width:599px){.m #work h2{margin:0;grid-area:1/1;font-size:clamp(21px,6.4vw,36px);align-self:start;padding-top:16px}.m .show{grid-area:1/1}.m .show .photo{justify-self:end;margin:8px 4px 0 0}.m .fold{padding-top:10px}.m .fold .name{font-size:18px;flex-wrap:wrap;gap:0 12px;margin-bottom:.4em}.m .fold p{line-height:1.42}}
+@media(max-width:599px){.m #work h2{margin:0;grid-area:1/1;font-size:clamp(24px,7.4vw,40px);max-width:min-content;align-self:start;padding-top:16px}.m .show{grid-area:1/1}.m .show .photo{justify-self:end;margin:8px 4px 0 0}.m .fold{padding-top:10px}.m .fold .name{font-size:18px;flex-wrap:wrap;gap:0 12px;margin-bottom:.4em}.m .fold p{line-height:1.42}}
 .m #method .photo{margin:6px 0 0}
 /* skills: he and the bubble stay, the skills pass below */
 .m .talk{order:-1;grid-template-columns:auto minmax(0,1fr);gap:16px;padding-top:10px;align-items:center}.m #skills .photo{--pin:1;--cut:.14;grid-column:1}.m #say{grid-area:1/2;margin:0;min-height:128px;padding:12px 14px;font-size:15px}
