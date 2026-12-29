@@ -1,5 +1,5 @@
 /* A real Rubik's Cube model: 26 pieces, every move is a true layer turn. */
-const HEX = { w: '#e6e8ee', y: '#ffd21f', r: '#c4122f', o: '#ff5a00', b: '#0046ad', g: '#00853d', k: '#111111' };
+const HEX = { w: '#e9ebf1', y: '#ffd940', r: '#e23d4e', o: '#ff7a2a', b: '#2f72ea', g: '#1fa05e', k: '#1b1d28' };
 const AXES = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)];
 // face letter -> [axis, layer, clockwise direction]
 const FACE = { R: [0, 1, -1], L: [0, -1, 1], U: [1, 1, -1], D: [1, -1, 1], F: [2, 1, -1], B: [2, -1, 1] };

@@ -9,9 +9,9 @@ const list = a => a.map(t => `<li>${esc(t)}</li>`).join('');
 
 /* section colour, text on it, and the cube pose (yaw, pitch) that shows that side */
 const THEME = {
-  home: { rgb: [222, 226, 235], on: '#14141a', turn: [-.55, .85] }, about: { rgb: [0, 70, 173], on: '#fff', turn: [Math.PI - .5, .52] },
-  skills: { rgb: [255, 210, 31], on: '#14141a', turn: [-.55, -.85] }, work: { rgb: [196, 18, 47], on: '#fff', turn: [-Math.PI / 2 + .5, .52] },
-  method: { rgb: [0, 133, 61], on: '#fff', turn: [.5, .52] }, contact: { rgb: [255, 90, 0], on: '#14141a', turn: [Math.PI / 2 - .5, .52] },
+  home: { rgb: [232, 235, 242], on: '#25283a', turn: [-.55, .85] }, about: { rgb: [53, 116, 226], on: '#fff', turn: [Math.PI - .5, .52] },
+  skills: { rgb: [255, 220, 92], on: '#25283a', turn: [-.55, -.85] }, work: { rgb: [217, 58, 73], on: '#fff', turn: [-Math.PI / 2 + .5, .52] },
+  method: { rgb: [23, 135, 76], on: '#fff', turn: [.5, .52] }, contact: { rgb: [255, 128, 56], on: '#25283a', turn: [Math.PI / 2 - .5, .52] },
 };
 const secs = $$('section'), ids = secs.map(s => s.id), rgb = c => `rgb(${c.map(Math.round)})`;
 const links = $$('nav a'); links.forEach((a, i) => a.style.setProperty('--c', rgb(THEME[ids[i]].rgb)));
@@ -40,11 +40,11 @@ $('#links').innerHTML = `<li><a href="mailto:${esc(C.email)}">${esc(C.email)}</a
 $("#foot-mail").textContent = "Email me"; $("#foot-mail").href = "mailto:" + C.email;
 $('#map').innerHTML = links.map((a, i) => `<li><a href="#${ids[i]}" style="--c:${ids[i] === 'home' ? '#fff' : rgb(ids[i] === 'about' ? [70, 128, 240] : ids[i] === 'work' ? [226, 48, 72] : ids[i] === 'method' ? [24, 160, 92] : THEME[ids[i]].rgb)}">${a.textContent}</a></li>`).join('');
 
-/* footer: the name leans towards your pointer */
+/* footer: the name on cube tiles, which tip towards your pointer */
 {
-  const box = $('#wordmark'), cols = ['#ffd21f', '#ff5a00', '#e23048', '#4680f0', '#18a05c'];
-  box.innerHTML = [...C.name].map((l, i) => `<span style="--c:${cols[i % 5]}">${esc(l)}</span>`).join('');
-  const set = (s, v) => { s.style.setProperty('--up', -v * 14 + '%'); s.style.setProperty('--mix', v * 100 + '%'); s.style.setProperty('--ro', v * -4 + 'deg'); };
+  const box = $('#wordmark'), cols = [['#d93a49', '#fff'], ['#ffdc5c', '#25283a'], ['#3574e2', '#fff'], ['#ff8038', '#25283a'], ['#17874c', '#fff'], ['#e8ebf2', '#25283a']];
+  box.innerHTML = [...C.name].map((l, i) => `<span style="--c:${cols[i % 6][0]};--t:${cols[i % 6][1]}">${esc(l)}</span>`).join('');
+  const set = (s, v) => { s.style.setProperty('--up', -v * 14 + '%'); s.style.setProperty('--ro', v * -8 + 'deg'); };
   box.style.setProperty('--len', Math.max(4, C.name.length));
   for (const t of ['pointermove', 'pointerdown']) $('footer').addEventListener(t, e => { if (!calm) [...box.children].forEach(s => { const r = s.getBoundingClientRect(); set(s, clamp(1 - Math.hypot(e.clientX - r.left - r.width / 2, (e.clientY - r.top - r.height / 2) * .7) / (r.width * 1.7))); }); });
   $('footer').addEventListener('pointerleave', () => [...box.children].forEach(s => set(s, 0)));
@@ -75,16 +75,16 @@ function rise(els) { if (!calm) els.forEach((e, i) => e.animate([{ transform: 't
 }
 const T = (x, y, s, t, f = '#fff', w = 600, a = 'start') => `<text x="${x}" y="${y}" font-size="${s}" font-weight="${w}" fill="${f}" text-anchor="${a}">${t}</text>`;
 const R = (x, y, w, h, f, r = 0, k = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" rx="${r}" ${k}/>`;
-const K = '#14141a', G = '#6a6a76', L = '#eeeef2';
+const K = '#25283a', G = '#6a6a76', L = '#eeeef2';
 const SCREENS = {
-  leave: () => R(0, 0, 640, 360, '#fff') + R(0, 0, 150, 360, '#c4122f') + ['Requests', 'Calendar', 'Balances', 'Reports'].map((t, i) => (i ? '' : R(14, 58, 122, 38, '#ffffff33', 8)) + T(30, 83 + i * 46, 16, t, '#fff', i ? 400 : 600)).join('')
-    + T(178, 48, 24, 'Leave requests', K) + [['Casual leave, 2 days', 'Approve'], ['Sick leave, 1 day', 'Approved'], ['Work from home', 'Approve'], ['Permission, 2 hours', 'Approved']].map(([a, b], i) => R(178, 72 + i * 66, 434, 54, L, 10) + `<circle cx="206" cy="${99 + i * 66}" r="14" fill="${['#ffd21f', '#0046ad', '#ff5a00', '#00853d'][i]}"/>` + T(234, 105 + i * 66, 17, a, K, 500) + R(500, 82 + i * 66, 100, 34, i % 2 ? '#d5efe1' : K, 8) + T(550, 104 + i * 66, 15, b, i % 2 ? '#00853d' : '#fff', 600, 'middle')).join(''),
-  crm: () => R(0, 0, 640, 360, L) + [['New lead', 3, '#0046ad'], ['Contacted', 2, '#ffd21f'], ['Proposal', 3, '#ff5a00'], ['Won', 2, '#00853d']].map(([t, n, c], i) => { const x = 18 + i * 154; return R(x, 18, 142, 324, '#fff', 10) + R(x, 18, 142, 6, c, 3) + T(x + 12, 52, 16, t, K) + [...Array(n)].map((_, j) => R(x + 10, 66 + j * 88, 122, 78, '#fff', 8, 'stroke="#d9d9e0" stroke-width="2"') + R(x + 20, 80 + j * 88, 84 - j * 14, 9, K, 4) + R(x + 20, 98 + j * 88, 62, 8, '#c9c9d2', 4) + R(x + 20, 118 + j * 88, 44, 14, c, 5)).join(''); }).join(''),
+  leave: () => R(0, 0, 640, 360, '#fff') + R(0, 0, 150, 360, '#d93a49') + ['Requests', 'Calendar', 'Balances', 'Reports'].map((t, i) => (i ? '' : R(14, 58, 122, 38, '#ffffff33', 8)) + T(30, 83 + i * 46, 16, t, '#fff', i ? 400 : 600)).join('')
+    + T(178, 48, 24, 'Leave requests', K) + [['Casual leave, 2 days', 'Approve'], ['Sick leave, 1 day', 'Approved'], ['Work from home', 'Approve'], ['Permission, 2 hours', 'Approved']].map(([a, b], i) => R(178, 72 + i * 66, 434, 54, L, 10) + `<circle cx="206" cy="${99 + i * 66}" r="14" fill="${['#ffdc5c', '#3574e2', '#ff8038', '#17874c'][i]}"/>` + T(234, 105 + i * 66, 17, a, K, 500) + R(500, 82 + i * 66, 100, 34, i % 2 ? '#d5efe1' : K, 8) + T(550, 104 + i * 66, 15, b, i % 2 ? '#17874c' : '#fff', 600, 'middle')).join(''),
+  crm: () => R(0, 0, 640, 360, L) + [['New lead', 3, '#3574e2'], ['Contacted', 2, '#ffdc5c'], ['Proposal', 3, '#ff8038'], ['Won', 2, '#17874c']].map(([t, n, c], i) => { const x = 18 + i * 154; return R(x, 18, 142, 324, '#fff', 10) + R(x, 18, 142, 6, c, 3) + T(x + 12, 52, 16, t, K) + [...Array(n)].map((_, j) => R(x + 10, 66 + j * 88, 122, 78, '#fff', 8, 'stroke="#d9d9e0" stroke-width="2"') + R(x + 20, 80 + j * 88, 84 - j * 14, 9, K, 4) + R(x + 20, 98 + j * 88, 62, 8, '#c9c9d2', 4) + R(x + 20, 118 + j * 88, 44, 14, c, 5)).join(''); }).join(''),
   chart: () => R(0, 0, 640, 360, '#fff') + T(28, 44, 24, 'Sales overview', K) + ['This month', 'Last month', 'Region'].map((t, i) => R(28 + i * 122, 60, 112, 32, i ? L : K, 8) + T(84 + i * 122, 81, 14, t, i ? K : '#fff', 500, 'middle')).join('')
-    + [.42, .55, .48, .7, .64, .86, 1].map((h, i) => R(36 + i * 52, 318 - h * 190, 34, h * 190, i === 6 ? '#c4122f' : '#e6a9b3', 5) + T(53 + i * 52, 340, 14, ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'][i], G, 500, 'middle')).join('')
-    + '<g fill="none" stroke-width="30"><circle cx="512" cy="196" r="62" stroke="#0046ad"/><path d="M512 134a62 62 0 0 1 58 84" stroke="#ffd21f"/><path d="M570 218a62 62 0 0 1-72 38" stroke="#ff5a00"/></g>' + T(512, 202, 16, 'Regions', K, 600, 'middle') + T(512, 324, 14, 'North, South, West', G, 500, 'middle'),
-  site: () => R(0, 0, 640, 360, '#fff') + R(0, 0, 640, 46, K) + T(24, 30, 18, 'Your company') + ['Home', 'Services', 'Contact'].map((t, i) => T(420 + i * 74, 29, 14, t, '#fff', 400)).join('') + R(0, 46, 640, 178, '#ffd21f') + T(28, 112, 32, 'Built for busy teams', K) + R(28, 130, 250, 10, '#14141a66', 5) + R(28, 150, 200, 10, '#14141a66', 5) + R(28, 174, 120, 34, K, 8) + T(88, 196, 15, 'Talk to us', '#fff', 600, 'middle')
-    + [0, 1, 2].map(i => R(28 + i * 128, 242, 116, 94, L, 10) + R(42 + i * 128, 256, 26, 26, ['#0046ad', '#c4122f', '#00853d'][i], 7) + R(42 + i * 128, 294, 80, 8, '#b9b9c4', 4) + R(42 + i * 128, 310, 56, 8, '#d2d2da', 4)).join('') + R(424, 128, 196, 210, '#fff', 14, 'stroke="#14141a" stroke-width="2"') + R(424, 128, 196, 42, '#0046ad', 14) + R(424, 152, 196, 18, '#0046ad') + T(442, 155, 16, 'Live chat') + R(438, 184, 140, 36, L, 10) + T(450, 207, 14, 'Hi, can I help?', K, 400) + R(474, 230, 132, 36, '#0046ad', 10) + T(486, 253, 14, 'I need a quote', '#fff', 400) + R(438, 290, 168, 34, '#fff', 8, 'stroke="#d9d9e0" stroke-width="2"') + T(450, 312, 14, 'Type here', G, 400),
+    + [.42, .55, .48, .7, .64, .86, 1].map((h, i) => R(36 + i * 52, 318 - h * 190, 34, h * 190, i === 6 ? '#d93a49' : '#e6a9b3', 5) + T(53 + i * 52, 340, 14, ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'][i], G, 500, 'middle')).join('')
+    + '<g fill="none" stroke-width="30"><circle cx="512" cy="196" r="62" stroke="#3574e2"/><path d="M512 134a62 62 0 0 1 58 84" stroke="#ffdc5c"/><path d="M570 218a62 62 0 0 1-72 38" stroke="#ff8038"/></g>' + T(512, 202, 16, 'Regions', K, 600, 'middle') + T(512, 324, 14, 'North, South, West', G, 500, 'middle'),
+  site: () => R(0, 0, 640, 360, '#fff') + R(0, 0, 640, 46, K) + T(24, 30, 18, 'Your company') + ['Home', 'Services', 'Contact'].map((t, i) => T(420 + i * 74, 29, 14, t, '#fff', 400)).join('') + R(0, 46, 640, 178, '#ffdc5c') + T(28, 112, 32, 'Built for busy teams', K) + R(28, 130, 250, 10, '#25283a66', 5) + R(28, 150, 200, 10, '#25283a66', 5) + R(28, 174, 120, 34, K, 8) + T(88, 196, 15, 'Talk to us', '#fff', 600, 'middle')
+    + [0, 1, 2].map(i => R(28 + i * 128, 242, 116, 94, L, 10) + R(42 + i * 128, 256, 26, 26, ['#3574e2', '#d93a49', '#17874c'][i], 7) + R(42 + i * 128, 294, 80, 8, '#b9b9c4', 4) + R(42 + i * 128, 310, 56, 8, '#d2d2da', 4)).join('') + R(424, 128, 196, 210, '#fff', 14, 'stroke="#25283a" stroke-width="2"') + R(424, 128, 196, 42, '#3574e2', 14) + R(424, 152, 196, 18, '#3574e2') + T(442, 155, 16, 'Live chat') + R(438, 184, 140, 36, L, 10) + T(450, 207, 14, 'Hi, can I help?', K, 400) + R(474, 230, 132, 36, '#3574e2', 10) + T(486, 253, 14, 'I need a quote', '#fff', 400) + R(438, 290, 168, 34, '#fff', 8, 'stroke="#d9d9e0" stroke-width="2"') + T(450, 312, 14, 'Type here', G, 400),
 };
 {
   const box = $('#projects'), scr = $('#screen'); let old = -1;
@@ -102,7 +102,7 @@ const SCREENS = {
 {
   const box = $('#steps');
   box.innerHTML = C.steps.map(([a, b, l], i) => `<li><h3><button type="button" id="step-${i}">${esc(a)}</button></h3><div><p>${esc(b)}</p><ul>${list(l)}</ul></div></li>`).join('');
-  seq.method = { n: C.steps.length, pick(i) { [...box.children].forEach((l, j) => { l.classList.toggle('on', i === j); l.querySelector('button').setAttribute('aria-pressed', i === j); }); } };
+  seq.method = { n: C.steps.length, k: .8, one: true, pick(i) { [...box.children].forEach((l, j) => { l.classList.toggle('on', i === j); l.querySelector('button').setAttribute('aria-pressed', i === j); }); } };
   box.onclick = e => toItem('method', [...box.children].findIndex(l => l.contains(e.target)));
 }
 // the About box is as tall as its longest tab, no more
@@ -125,10 +125,10 @@ $('#copy').onclick = async () => {
 /* ---------- the portrait: one sketch that travels from section to section ---------- */
 const N = 1600, sheet = n => { const c = Object.assign(document.createElement("canvas"), { width: n, height: n }).getContext("2d"); c.scale(n / N, n / N); return c; };
 const me = $('#me'), out = me.getContext('2d'), tmp = sheet(700), ROWS = 9;
-me.setAttribute('role', 'img'); me.setAttribute('aria-label', 'Sketch portrait of ' + C.name);
+me.setAttribute('role', 'img'); me.setAttribute('aria-label', 'Illustrated portrait of ' + C.name);
 let pics = null, shot = '';
 const load = n => { const i = new Image(); i.src = `assets/${n}.webp`; return i.decode().then(() => i); };
-const ready = Promise.all(["pencil", "color"].map(load)).then(p => { pics = p; }).catch(e => console.warn('Sketch pictures are missing from the assets folder.', e));
+const ready = Promise.all(["portrait-pencil", "portrait"].map(load)).then(p => { pics = p; }).catch(e => console.warn('Sketch pictures are missing from the assets folder.', e));
 const at = (k, flip) => { const i = Math.floor(k), f = k - i, l = i % 2 ? 1 - f : f; return [(flip ? 1 - l : l) * (N - 200) + 100, i / ROWS * (N + 200) - 50 + f * 190]; };
 function masked(pic, p, flip) {               // show only what the pencil has gone over so far
   const c = tmp, end = p * ROWS; c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, N, N);
@@ -141,7 +141,7 @@ function pencil([x, y], col) {
   const part = (c, ...p) => { out.fillStyle = c; out.beginPath(); p.forEach(q => out.lineTo(...q)); out.fill(); };
   out.save(); out.translate(x, y); out.rotate(-.6); out.scale(1.4, 1.4);
   part('#e8b98a', [0, 0], [34, -17], [34, 17]); part(col, [0, 0], [13, -6.5], [13, 6.5]);
-  part('#ffd21f', [34, -17], [190, -17], [190, 0], [34, 0]); part('#dba900', [34, 0], [190, 0], [190, 17], [34, 17]); part('#14141a', [190, -17], [214, -15], [214, 15], [190, 17]);
+  part('#ffdc5c', [34, -17], [190, -17], [190, 0], [34, 0]); part('#dba900', [34, 0], [190, 0], [190, 17], [34, 17]); part('#25283a', [190, -17], [214, -15], [214, 15], [190, 17]);
   out.restore();
 }
 /* both pictures are resized once to the size this screen needs, so nothing big is redrawn while scrolling */
@@ -155,9 +155,9 @@ function drawMe(px, line, fill) {             // px: size in pixels, line and fi
   if (!pics) return; const id = [px, line.toFixed(3), fill.toFixed(3)].join(); if (id === shot) return; shot = id;
   if (me.width !== px) me.width = me.height = px;
   out.setTransform(px / N, 0, 0, px / N, 0, 0); out.imageSmoothingQuality = 'high'; out.clearRect(0, 0, N, N);
-  let tip = null, col = '#14141a';
+  let tip = null, col = '#25283a';
   if (fill < 1) { if (line >= 1) out.drawImage(pic(0, px), 0, 0, N, N); else if (line > 0) tip = masked(pic(0, px), line, false); }
-  if (fill >= 1) out.drawImage(pic(1, px), 0, 0, N, N); else if (fill > 0) { tip = masked(pic(1, px), fill, true); col = "#c4122f"; }
+  if (fill >= 1) out.drawImage(pic(1, px), 0, 0, N, N); else if (fill > 0) { tip = masked(pic(1, px), fill, true); col = "#d93a49"; }
   if (tip) pencil(tip, col);
 }
 const born = { line: 0, fill: 0 };            // the first drawing, right after loading
@@ -197,7 +197,7 @@ function layout() {
   M = { e: logoEl.offsetWidth, x: logoEl.getBoundingClientRect().left, head: headH(), nav: links.map(l => l.offsetWidth ? [l.offsetLeft, l.offsetWidth] : [links[1].offsetLeft, 0]) };
   total = Math.max(1, y); $('#road').style.height = total + vh + 'px'; seen = '';
 }
-const toItem = (id, i) => { const g = seg[ids.indexOf(id)]; if (i >= 0) setY(g.start + g.hold * (i + .5) / seq[id].n, true); };
+const toItem = (id, i) => { const g = seg[ids.indexOf(id)]; if (i >= 0) { guide(); setY(g.start + g.hold * (i + .5) / seq[id].n, true); } };
 
 /* where are we? a: section we are in or leaving, b: section we are going to, p: how far between them */
 function where(y) {
@@ -323,16 +323,20 @@ document.addEventListener('click', e => { const l = e.target.closest('a[href^="#
 const stop = e => { if (e.cancelable) e.preventDefault(); };
 function hold(on) { for (const t of ['wheel', 'touchmove']) on ? addEventListener(t, stop, { passive: false }) : removeEventListener(t, stop, { passive: false }); }
 addEventListener('keydown', e => { if ((e.key === 'Home' || e.key === 'End') && !/INPUT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); go(ids[e.key === 'Home' ? 0 : ids.length - 1]); } });
-let free = false;                             // true while the small scroll bar is dragged
+let free = false, freeT = 0;                  // true while the small scroll bar is dragged or a step was picked by hand
+function guide() { free = true; clearTimeout(freeT); freeT = setTimeout(() => free = false, 1200); }
 /* one section at a time: however hard you flick, the page waits until the cube has been solved */
 function follow(dt) {
   let want = getY(); if (calm || free || phase !== 'on') return Math.abs(want - sy) < .4 || calm ? want : lerp(sy, want, 1 - Math.exp(-dt * 11));
   const c = where(sy), g = seg[c.a], gap = c.a !== c.b, prev = gap ? g : seg[c.a - 1];
-  const most = c.a < seg.length - 1 ? seg[c.a + 1].start + 1 : Infinity, least = prev ? prev.start + prev.hold - 1 : 0;
+  let most = c.a < seg.length - 1 ? seg[c.a + 1].start + 1 : Infinity, least = prev ? prev.start + prev.hold - 1 : 0;
+  const S = seq[g.id], step = !gap && S && S.one ? g.hold / S.n : 0;   // Process: one step for each scroll, never two
+  if (step) { const i = Math.min(S.n - 1, Math.floor(c.q * S.n)); if (i < S.n - 1) most = g.start + step * (i + 1.5); if (i) least = g.start + step * (i - .5); }
   if (want > most + 1 || want < least - 1) { want = clamp(want, least, most); setY(want); }
   if (Math.abs(want - sy) < .4) return want;
   let to = lerp(sy, want, 1 - Math.exp(-dt * (inner ? 17 : 11))); const n = where(to);
   if (gap || n.a !== n.b) { const cap = Math.max(g.gap, n.a !== n.b ? seg[n.a].gap : 0) * dt / 1.15; to = clamp(to, sy - cap, sy + cap); }
+  else if (step) to = clamp(to, sy - step * dt / .7, sy + step * dt / .7);
   return to;
 }
 links.forEach((l, i) => { l.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') preview = THEME[ids[i]].turn; }); l.addEventListener('pointerleave', () => preview = null); });
@@ -350,8 +354,8 @@ stage.addEventListener('focusin', e => {      // keep a focused field on screen 
 }
 {
   const track = bar.firstElementChild, set = e => { const r = track.getBoundingClientRect(); setY(clamp((e.clientY - r.top) / r.height) * total); };
-  bar.onpointerdown = e => { if (jump || root.classList.contains('intro')) return; bar.setPointerCapture(e.pointerId); free = true; set(e); bar.onpointermove = set; };
-  bar.onpointerup = bar.onpointercancel = () => { bar.onpointermove = null; setTimeout(() => free = false, 500); };
+  bar.onpointerdown = e => { if (jump || root.classList.contains('intro')) return; bar.setPointerCapture(e.pointerId); clearTimeout(freeT); free = true; set(e); bar.onpointermove = set; };
+  bar.onpointerup = bar.onpointercancel = () => { bar.onpointermove = null; guide(); };
 }
 let lastW = 0, lastH = 0;
 const relayout = () => {
