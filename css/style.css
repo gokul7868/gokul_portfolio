@@ -31,10 +31,10 @@ section{position:absolute;inset:0 0 auto;z-index:2;min-height:var(--vh);will-cha
 .grid{min-height:var(--vh);padding:var(--head) var(--side) 0;display:grid;column-gap:clamp(24px,5vw,80px)}
 .copy{padding:clamp(14px,3vh,40px) 0 clamp(16px,3vh,40px);align-self:center}
 .photo{--cut:0;--pin:0;align-self:end;justify-self:center;--f:min(var(--vh) - var(--head) - 8px,48vw,800px);width:var(--f);height:calc(var(--f)*(1 - var(--cut)))}
-#panel{position:absolute;left:0;top:0;z-index:1;border-radius:18px;background:var(--live)}
-#me{position:absolute;left:0;top:0;z-index:3;pointer-events:none;transform-origin:0 0}
+#panel{position:absolute;left:0;top:0;z-index:1;border-radius:18px;background:var(--live);contain:strict}
+#me{will-change:transform;position:absolute;left:0;top:0;z-index:3;pointer-events:none;transform-origin:0 0}
 #veil{position:absolute;inset:0;z-index:4;opacity:0;pointer-events:none}
-#logo-cube{position:fixed;left:0;top:0;z-index:50;pointer-events:none}
+#logo-cube,#big-cube{position:fixed;will-change:transform;left:0;top:0;z-index:50;pointer-events:none}
 #intro{position:fixed;inset:0;z-index:40;background:#fff;display:none;transition:opacity .45s}
 .intro #intro{display:block}#intro.out{opacity:0}
 
@@ -156,7 +156,8 @@ footer>p{display:flex;flex-wrap:wrap;gap:0 32px;align-items:center;justify-conte
 .in{--vh:100vh}@supports(height:100dvh){.in{--vh:100dvh}}
 .in main{height:var(--vh);overflow:hidden auto;overscroll-behavior:none;scrollbar-width:none}.in main::-webkit-scrollbar{display:none}
 .in.intro main,.in.jump main{overflow:hidden}
-.c body{font-size:16px;line-height:1.5}.c button,.c a,.c label{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.c body{font-size:16px;line-height:1.5}.c #line{display:none}.c nav{will-change:transform}
+.c button,.c a,.c label{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .c .lead{font-size:clamp(16px,2.3vw,22px);margin:.6em 0 1em;max-width:36em}
 /* tabs, projects and steps become one row of buttons with one card under it */
 .c .tabs{display:grid;grid-template-columns:repeat(3,auto);gap:6px;margin-top:0}.c .tabs button{padding:0 4px;font-size:clamp(14px,3.9vw,17px)}

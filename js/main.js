@@ -9,9 +9,9 @@ const list = a => a.map(t => `<li>${esc(t)}</li>`).join('');
 
 /* section colour, text on it, and the cube pose (yaw, pitch) that shows that side */
 const THEME = {
-  home: { rgb: [222, 226, 235], on: '#14141a', turn: [-.55, .85] }, about: { rgb: [0, 70, 173], on: '#fff', turn: [Math.PI - .5, .42] },
-  skills: { rgb: [255, 210, 31], on: '#14141a', turn: [-.55, -.85] }, work: { rgb: [196, 18, 47], on: '#fff', turn: [-Math.PI / 2 + .5, .42] },
-  method: { rgb: [0, 133, 61], on: '#fff', turn: [.5, .42] }, contact: { rgb: [255, 90, 0], on: '#14141a', turn: [Math.PI / 2 - .5, .42] },
+  home: { rgb: [222, 226, 235], on: '#14141a', turn: [-.55, .85] }, about: { rgb: [0, 70, 173], on: '#fff', turn: [Math.PI - .5, .52] },
+  skills: { rgb: [255, 210, 31], on: '#14141a', turn: [-.55, -.85] }, work: { rgb: [196, 18, 47], on: '#fff', turn: [-Math.PI / 2 + .5, .52] },
+  method: { rgb: [0, 133, 61], on: '#fff', turn: [.5, .52] }, contact: { rgb: [255, 90, 0], on: '#14141a', turn: [Math.PI / 2 - .5, .52] },
 };
 const secs = $$('section'), ids = secs.map(s => s.id), rgb = c => `rgb(${c.map(Math.round)})`;
 const links = $$('nav a'); links.forEach((a, i) => a.style.setProperty('--c', rgb(THEME[ids[i]].rgb)));
@@ -27,7 +27,7 @@ function mode() {
 }
 mode();
 const is = k => root.classList.contains(k), scroller = () => inner ? $('main') : window;
-const getY = () => inner ? $('main').scrollTop : scrollY, setY = (top, soft) => scroller().scrollTo({ top, behavior: soft && !calm ? 'smooth' : 'auto' });
+const mainEl = $('main'), getY = () => inner ? mainEl.scrollTop : scrollY, setY = (top, soft) => scroller().scrollTo({ top, behavior: soft && !calm ? 'smooth' : 'auto' });
 
 /* ---------- words from content.js ---------- */
 document.title = C.name + ' | Portfolio';
@@ -144,13 +144,20 @@ function pencil([x, y], col) {
   part('#ffd21f', [34, -17], [190, -17], [190, 0], [34, 0]); part('#dba900', [34, 0], [190, 0], [190, 17], [34, 17]); part('#14141a', [190, -17], [214, -15], [214, 15], [190, 17]);
   out.restore();
 }
+/* both pictures are resized once to the size this screen needs, so nothing big is redrawn while scrolling */
+let RES = 0; const sized = {};
+function fitPics(widest) { const r = Math.min(N, Math.ceil(widest * Math.min(devicePixelRatio || 1, 2) / 2) * 2); if (r !== RES) { RES = r; for (const k in sized) delete sized[k]; } }
+function pic(i, px) {
+  const k = i + '-' + px; if (sized[k]) return sized[k];
+  const c = Object.assign(document.createElement('canvas'), { width: px, height: px }), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(pics[i], 0, 0, px, px); return sized[k] = c;
+}
 function drawMe(px, line, fill) {             // px: size in pixels, line and fill: how much is drawn and coloured (0 to 1)
   if (!pics) return; const id = [px, line.toFixed(3), fill.toFixed(3)].join(); if (id === shot) return; shot = id;
   if (me.width !== px) me.width = me.height = px;
   out.setTransform(px / N, 0, 0, px / N, 0, 0); out.imageSmoothingQuality = 'high'; out.clearRect(0, 0, N, N);
   let tip = null, col = '#14141a';
-  if (fill < 1) { if (line >= 1) out.drawImage(pics[0], 0, 0, N, N); else if (line > 0) tip = masked(pics[0], line, false); }
-  if (fill >= 1) out.drawImage(pics[1], 0, 0, N, N); else if (fill > 0) { tip = masked(pics[1], fill, true); col = "#c4122f"; }
+  if (fill < 1) { if (line >= 1) out.drawImage(pic(0, px), 0, 0, N, N); else if (line > 0) tip = masked(pic(0, px), line, false); }
+  if (fill >= 1) out.drawImage(pic(1, px), 0, 0, N, N); else if (fill > 0) { tip = masked(pic(1, px), fill, true); col = "#c4122f"; }
   if (tip) pencil(tip, col);
 }
 const born = { line: 0, fill: 0 };            // the first drawing, right after loading
@@ -158,7 +165,7 @@ const born = { line: 0, fill: 0 };            // the first drawing, right after 
 /* ---------- layout: how much scroll each section gets ---------- */
 const main = $('main'), stage = $('#stage'), panel = $('#panel'), veil = $('#veil'), pill = $("#pill"), line = $("#line");
 /* phones: the portrait takes whatever height the words leave free. [smallest px, largest share of the width] */
-const FIT = { home: [230, .98], about: [230, .8], skills: [150, .42], work: [180, .62], method: [150, .62] };
+const FIT = { home: [230, .98], about: [230, .8], skills: [150, .52], work: [180, .62], method: [150, .62] };
 function fitPhotos() {
   for (const s of secs) {
     const p = s.querySelector('.photo'), g = s.firstElementChild, rule = is('m') && FIT[s.id];
@@ -186,6 +193,7 @@ function layout() {
     if (s.id === 'method') o.step = is('c') ? ($('#steps').offsetWidth - r.width) / 3 : ($('#steps').offsetWidth + 12) / 4;
     y += hold + gap; return o;
   });
+  fitPics(Math.max(...seg.map(g => g.w)));
   M = { e: logoEl.offsetWidth, x: logoEl.getBoundingClientRect().left, head: headH(), nav: links.map(l => l.offsetWidth ? [l.offsetLeft, l.offsetWidth] : [links[1].offsetLeft, 0]) };
   total = Math.max(1, y); $('#road').style.height = total + vh + 'px'; seen = '';
 }
@@ -205,17 +213,23 @@ const DPR = () => Math.min(devicePixelRatio || 1, 2), headH = () => $('#top').of
 const logoEl = $('#logo i'), logoCanvas = $('#logo-cube'), logo = new Cube(), cam = 20;
 const bigCube = () => Math.min(innerWidth, innerHeight) * (is('m') ? innerWidth < 600 ? .5 : .42 : .36);
 const lv = { canvas: logoCanvas, cube: logo, camera: new THREE.PerspectiveCamera(18, 1, .1, 200) };
-let full = null, win = 0, yaw = .6, pitch = .55, preview = null, drawn = '';
+const bigCanvas = studio ? studio.r.domElement : null;   // the travelling cube is shown straight from WebGL; only the small resting logo is a copy
+if (studio) { bigCanvas.id = 'big-cube'; bigCanvas.setAttribute('aria-hidden', 'true'); document.body.append(bigCanvas); }
+let full = null, win = 0, sizes = '', yaw = .6, pitch = .55, preview = null, drawn = '';
 function frame(big) {                         // a window just big enough for the cube; it moves with the cube
-  full = big; drawn = ""; const e = M.e, w = win = Math.round(big ? bigCube() * 2 : e + 28), d = big ? Math.min(DPR(), 1.5) : Math.max(DPR(), 2);
-  lv.camera.position.z = cam; lv.camera.aspect = innerWidth / innerHeight;
-  logoCanvas.width = logoCanvas.height = w * d; logoCanvas.style.width = logoCanvas.style.height = w + "px";
+  full = big; drawn = ""; const B = Math.round(bigCube() * 2), S = M.e + 28, d = Math.min(DPR(), 1.5), id = [B, S, d].join();
+  win = big ? B : S; lv.camera.position.z = cam; lv.camera.aspect = innerWidth / innerHeight;
+  if (id !== sizes) {                         // sizes are set once per screen, never while scrolling
+    sizes = id; studio.size(Math.round(B * d)); bigCanvas.style.width = bigCanvas.style.height = B + 'px';
+    logoCanvas.width = logoCanvas.height = S * 2; logoCanvas.style.width = logoCanvas.style.height = S + 'px';
+  }
 }
+function drawCube() { logo.place(); studio.draw(lv, full); bigCanvas.style.visibility = full ? 'visible' : 'hidden'; logoCanvas.style.visibility = full ? 'hidden' : 'visible'; }
 function placeCube(k) {                       // k: 0 centre of the screen, 1 in the header
   const W = innerWidth, H = innerHeight, ppu = H / (2 * cam * Math.tan(9 * Math.PI / 180)), e = M.e, big = bigCube(), small = e * .625;
   const px = lerp(W / 2, M.x + e / 2, k), py = lerp(H * .5, M.head / 2, k) + Math.sin(k * Math.PI) * H * .06, size = big * Math.pow(small / big, k), g = logo.group;
   const wx = Math.round(px - win / 2), wy = Math.round(py - win / 2);
-  lv.camera.setViewOffset(W, H, wx, wy, win, win); logoCanvas.style.transform = `translate(${wx}px,${wy}px)`;
+  lv.camera.setViewOffset(W, H, wx, wy, win, win); (full ? bigCanvas : logoCanvas).style.transform = `translate(${wx}px,${wy}px)`;
   g.position.set((px - W / 2) / ppu, (H / 2 - py) / ppu, 0); g.scale.setScalar(size / 3 / ppu);
   g.quaternion.setFromEuler(new THREE.Euler(pitch, yaw, 0, 'XYZ')).premultiply(new THREE.Quaternion().setFromUnitVectors(AXES[2], new THREE.Vector3(0, 0, cam).sub(g.position).normalize()));
 }
@@ -238,55 +252,54 @@ function driveCube(a, b, p, dt) {
   } else {
     const key = a + '-' + b;
     if (run.key !== key) { if (run.i) seek(run.i > run.ms.length / 2 ? run.ms.length : 0); const mix = mixes[key] = mixes[key] || randomMoves(7); run = { key, ms: [...mix, ...invertMoves(mix)], i: p > .5 ? 14 : 0 }; }
-    seek(p < .45 ? 7 * ramp(p, .23, .43) : 7 + 7 * ramp(p, .45, .73));   // mixes and solves only while it stands in the centre
+    seek(p < .43 ? 7 * ramp(p, .2, .42) : 7 + 7 * ramp(p, .44, .72));   // mixes and solves only while it stands in the centre
     let to = B[0]; while (to < A[0] + 3.4) to += Math.PI * 2;
-    const s = smooth(ramp(p, .05, .74)); yaw = lerp(A[0], to, s); pitch = lerp(A[1], B[1], s);
+    const s = smooth(ramp(p, .04, .72)); yaw = lerp(A[0], to, s); pitch = lerp(A[1], B[1], s);
     if (full !== true) frame(true);
-    placeCube(p < .5 ? 1 - smooth(ramp(p, 0, .22)) : smooth(ramp(p, .8, 1)));
+    placeCube(p < .5 ? 1 - smooth(ramp(p, 0, .2)) : smooth(ramp(p, .78, 1)));   // goes back only after it is solved
   }
   const id = [yaw.toFixed(3), pitch.toFixed(3), p.toFixed(4), full].join(); if (id === drawn) return; drawn = id;
-  logo.place(); studio.draw(lv);
+  drawCube();
 }
-
 /* ---------- one picture of the whole page for a given scroll position ---------- */
 let seen = "", here = -1, phase = "load";
 const inside = (g, q) => g.over * (g.id === 'work' && is('c') ? Math.min(1, q * 5) : q);   // how far a tall section has scrolled; Work gets to its text quickly
 function paint(a, b, p, q, dt) {
-  const A = seg[a], B = seg[b], s = smooth(ramp(p, .12, .88)), key = [a, b, p.toFixed(4), q.toFixed(4), born.line, born.fill, walk.toFixed(3), !!pics].join();
+  const A = seg[a], B = seg[b], s = smooth(ramp(p, .73, .88)), away = Math.min(ramp(p, .02, .24), 1 - ramp(p, .78, .92)), key = [a, b, p.toFixed(4), q.toFixed(4), born.line, born.fill, walk.toFixed(3), !!pics].join();
   driveCube(a, b, p, dt);
   if (key === seen) return; seen = key;
-  // sections cross over; both stay partly visible behind the cube
+  // the old section stays faint behind the cube; the next one comes only after the cube is solved (.72)
   secs.forEach((el, i) => {
-    const o = a === b ? +(i === a) : i === a ? 1 - .5 * ramp(p, .2, .42) - .5 * ramp(p, .46, .54) : i === b ? .5 * ramp(p, .48, .56) + .5 * ramp(p, .58, .8) : 0;
+    const o = a === b ? +(i === a) : i === a ? 1 - .75 * ramp(p, .02, .22) - .25 * ramp(p, .7, .77) : i === b ? ramp(p, .84, .97) : 0;
     el.style.visibility = o > .01 ? 'visible' : 'hidden'; el.style.opacity = o; if (o <= .01) return;
     const inner = i === a ? inside(A, q) : 0, dir = b >= a ? 1 : -1, g = seg[i];
     if (g.talk) {                             // phones: the portrait and its speech bubble stay, the skills scroll past below
       g.talk.style.transform = g.pin && inner ? `translateY(${inner.toFixed(1)}px)` : '';
       g.copy.style.clipPath = g.pin && inner && is('m') ? `inset(${inner.toFixed(1)}px -9px -9px)` : '';
     }
-    el.style.transform = `translateY(${(-inner + (a === b || calm ? 0 : i === a ? -dir * ramp(p, 0, .62) * vh * .14 : dir * (1 - smooth(ramp(p, .4, 1))) * vh * .14)).toFixed(1)}px)`;
+    el.style.transform = `translateY(${(-inner + (a === b || calm ? 0 : i === a ? -dir * smooth(ramp(p, 0, .24)) * vh * .06 : dir * (1 - smooth(ramp(p, .83, 1))) * vh * .07)).toFixed(1)}px)`;
     el.style.pointerEvents = o > .6 ? '' : 'none';
   });
   const spot = (g, inn, step) => ({ x: g.x + g.step * step, y: g.pin ? Math.min(g.y, g.end - inn - g.h) : g.y - inn, w: g.w, c: g.crop });
   const f = spot(A, inside(A, q), walk), t = a === b ? f : spot(B, 0, 0);
   const w = lerp(f.w, t.w, s), x = lerp(f.x, t.x, s), y = lerp(f.y + f.w, t.y + t.w, s) - w - Math.sin(s * Math.PI) * vh * .05, c = lerp(f.c, t.c, s), swing = calm ? 0 : Math.sin(s * Math.PI) * (t.x > f.x ? 1 : -1);
-  const still = a === b, res = Math.round(Math.min(N, (still ? f.w : Math.max(f.w, t.w)) * DPR()));
+  const still = a === b, res = still && f.w * DPR() <= RES / 2 ? RES / 2 : RES;
   if (meW !== t.w) { meW = t.w; me.style.width = me.style.height = t.w + "px"; }
-  Object.assign(me.style, { clipPath: c > .001 ? `inset(0 0 ${(c * 100).toFixed(2)}% 0)` : 'none', transform: `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)` + (swing ? ` perspective(1200px) rotateY(${(swing * 38).toFixed(2)}deg) rotate(${(swing * 3).toFixed(2)}deg)` : "") + (still ? "" : ` scale(${w / t.w})`) });
-     drawMe(res, born.line, still ? born.fill : p < .45 ? 1 - ramp(p, .08, .4) : ramp(p, .52, .92));
+  Object.assign(me.style, { opacity: still ? 1 : 1 - .6 * away, clipPath: c > .001 ? `inset(0 0 ${(c * 100).toFixed(2)}% 0)` : 'none', transform: `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)` + (swing ? ` perspective(1200px) rotateY(${(swing * 38).toFixed(2)}deg) rotate(${(swing * 3).toFixed(2)}deg)` : "") + (still ? "" : ` scale(${w / t.w})`) });
+     drawMe(res, born.line, still ? born.fill : p < .5 ? 1 - ramp(p, .02, .24) : ramp(p, .76, .95));
   // the coloured card behind the portrait
-  const top = y + w * .2, bot = y + w * (1 - c), fade = still ? 0 : .8 * Math.sin(s * Math.PI), col = THEME[ids[s < .5 ? a : b]].rgb.map(v => lerp(v, 246, s === .5 ? .8 : fade));   // through a pale tint, so two colours never mix to mud
+  const top = y + w * .2, bot = y + w * (1 - c), own = THEME[ids[s < .5 ? a : b]].rgb, pale = k => own.map(v => lerp(v, 246, k)), col = pale(still ? 0 : .85 * away), tint = pale(still ? 0 : .8 * Math.sin(s * Math.PI));   // through a pale tint, so two colours never mix to mud
   Object.assign(panel.style, { width: w * .8 + 'px', height: Math.max(0, bot - top + 20) + 'px', transform: `translate(${(x + w * .1).toFixed(1)}px,${top.toFixed(1)}px)`, opacity: born.line });
   panel.style.clipPath = 'inset(0 0 20px 0)';
   // thin see-through layer, tinted with the colour we are moving to
-  veil.style.opacity = a === b ? 0 : (.42 * Math.min(ramp(p, .05, .35), 1 - ramp(p, .7, .97))).toFixed(3); veil.style.background = rgb(col.map(v => lerp(255, v, .16)));
+  veil.style.opacity = a === b ? 0 : (.4 * away).toFixed(3); veil.style.background = rgb(own.map(v => lerp(255, v, .12)));
   // header
-  pill.style.background = line.style.background = panel.style.background = rgb(col);
+  panel.style.background = rgb(col); pill.style.background = line.style.background = rgb(tint);
   const P = M.nav[a], Q = M.nav[b];
-  pill.style.width = lerp(P[1], Q[1], s) + 'px'; pill.style.transform = `translateX(${lerp(P[0], Q[0], s)}px)`;
+  const wide = lerp(P[1], Q[1], s).toFixed(1) + 'px'; if (pill.style.width !== wide) pill.style.width = wide; pill.style.transform = `translateX(${lerp(P[0], Q[0], s)}px)`;
   const now = s > .5 ? b : a;
   if (now !== here) {
-    here = now; root.style.setProperty('--live-on', THEME[ids[now]].on);
+    here = now; $('#top').style.setProperty('--live-on', THEME[ids[now]].on);
     links.forEach((l, i) => i === now ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current'));
     if (!root.classList.contains('intro')) history.replaceState(null, '', '#' + ids[now]);
   }
@@ -302,11 +315,26 @@ async function go(id) {                       // menu and buttons: one direct tr
   const b = ids.indexOf(id); if (b < 0 || jump || root.classList.contains('intro')) return;
   const w = where(sy), a = here, to = seg[b].start;
   if (a === b) return setY(to, true);
-  if (!calm) { jump = { a, b, p: 0, q: w.a === a ? w.q : 0 }; root.classList.add('jump'); await tween(1.25, p => { jump.p = p; }); }
-  setY(to); sy = to; walk = 0; jump = null; root.classList.remove('jump');
+  if (!calm) { jump = { a, b, p: 0, q: w.a === a ? w.q : 0 }; root.classList.add('jump'); hold(true); await tween(1.7, p => { jump.p = p; }); }
+  setY(to); sy = to; walk = 0; jump = null; hold(false); root.classList.remove('jump');
 }
 document.addEventListener('click', e => { const l = e.target.closest('a[href^="#"]'); if (!l || e.ctrlKey || e.metaKey) return; e.preventDefault(); go(l.getAttribute('href').slice(1)); });
-for (const t of ['wheel', 'touchmove']) addEventListener(t, e => { if (jump && e.cancelable) e.preventDefault(); }, { passive: false });
+// blocks the finger and wheel only during a menu trip; a permanent listener would make every touch wait
+const stop = e => { if (e.cancelable) e.preventDefault(); };
+function hold(on) { for (const t of ['wheel', 'touchmove']) on ? addEventListener(t, stop, { passive: false }) : removeEventListener(t, stop, { passive: false }); }
+addEventListener('keydown', e => { if ((e.key === 'Home' || e.key === 'End') && !/INPUT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); go(ids[e.key === 'Home' ? 0 : ids.length - 1]); } });
+let free = false;                             // true while the small scroll bar is dragged
+/* one section at a time: however hard you flick, the page waits until the cube has been solved */
+function follow(dt) {
+  let want = getY(); if (calm || free || phase !== 'on') return Math.abs(want - sy) < .4 || calm ? want : lerp(sy, want, 1 - Math.exp(-dt * 11));
+  const c = where(sy), g = seg[c.a], gap = c.a !== c.b, prev = gap ? g : seg[c.a - 1];
+  const most = c.a < seg.length - 1 ? seg[c.a + 1].start + 1 : Infinity, least = prev ? prev.start + prev.hold - 1 : 0;
+  if (want > most + 1 || want < least - 1) { want = clamp(want, least, most); setY(want); }
+  if (Math.abs(want - sy) < .4) return want;
+  let to = lerp(sy, want, 1 - Math.exp(-dt * (inner ? 17 : 11))); const n = where(to);
+  if (gap || n.a !== n.b) { const cap = Math.max(g.gap, n.a !== n.b ? seg[n.a].gap : 0) * dt / 1.15; to = clamp(to, sy - cap, sy + cap); }
+  return to;
+}
 links.forEach((l, i) => { l.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') preview = THEME[ids[i]].turn; }); l.addEventListener('pointerleave', () => preview = null); });
 stage.addEventListener('focusin', e => {      // keep a focused field on screen when a section is taller than the window
   const g = seg[here], r = e.target.getBoundingClientRect(); if (!g || !g.over || jump) return;
@@ -322,8 +350,8 @@ stage.addEventListener('focusin', e => {      // keep a focused field on screen 
 }
 {
   const track = bar.firstElementChild, set = e => { const r = track.getBoundingClientRect(); setY(clamp((e.clientY - r.top) / r.height) * total); };
-  bar.onpointerdown = e => { if (jump || root.classList.contains('intro')) return; bar.setPointerCapture(e.pointerId); set(e); bar.onpointermove = set; };
-  bar.onpointerup = bar.onpointercancel = () => bar.onpointermove = null;
+  bar.onpointerdown = e => { if (jump || root.classList.contains('intro')) return; bar.setPointerCapture(e.pointerId); free = true; set(e); bar.onpointermove = set; };
+  bar.onpointerup = bar.onpointercancel = () => { bar.onpointermove = null; setTimeout(() => free = false, 500); };
 }
 let lastW = 0, lastH = 0;
 const relayout = () => {
@@ -343,10 +371,10 @@ async function open() {
   if (!calm && studio) {                      // the only part that plays by itself, and it is short
     const mix = randomMoves(10); logo.applyAll(mix); run = { key: 'intro', ms: invertMoves(mix), i: 0 }; frame(true);
     const y0 = T0[0] - 7;
-    await tween(.95, p => { seek(10 * (1 - (1 - p) ** 1.5)); yaw = lerp(y0, T0[0], p * .72); pitch = lerp(.5, T0[1], p * .6); placeCube(0); logo.place(); studio.draw(lv); meter(p); });
+    await tween(.95, p => { seek(10 * (1 - (1 - p) ** 1.5)); yaw = lerp(y0, T0[0], p * .72); pitch = lerp(.5, T0[1], p * .6); placeCube(0); drawCube(); meter(p); });
     await ready; $('#intro').classList.add('out'); $('#top').style.transform = 'none';
     const y1 = yaw, p1 = pitch; tween(.5, p => born.line = p).then(() => tween(.45, p => born.fill = p));
-    await tween(.6, p => { const k = smooth(p); yaw = lerp(y1, T0[0], k); pitch = lerp(p1, T0[1], k); placeCube(k); logo.place(); studio.draw(lv); });
+    await tween(.6, p => { const k = smooth(p); yaw = lerp(y1, T0[0], k); pitch = lerp(p1, T0[1], k); placeCube(k); drawCube(); });
     logo.active = null; run = { key: '', ms: [], i: 0 };
   } else { await ready; born.line = born.fill = 1; [yaw, pitch] = T0; }
   phase = 'on'; root.classList.remove('intro'); if (studio) frame(false);
@@ -355,7 +383,7 @@ let last = 0;
 requestAnimationFrame(function loop(t) {
   const dt = clamp((t - last) / 1000, 0, .05); last = t;
   for (const w of tweens.slice()) { w.t = Math.min(1, w.t + dt / w.dur); w.fn(w.t); if (w.t === 1) { tweens.splice(tweens.indexOf(w), 1); w.done(); } }
-  const want = getY(); sy = calm || Math.abs(want - sy) < .4 ? want : lerp(sy, want, 1 - Math.exp(-dt * 11));   // follows the wheel, stops when it stops
+  if (!jump) sy = follow(dt);                 // follows the finger or wheel, stops when it stops
   const w = jump || where(sy);
   if (!jump) {
     const S = seq[ids[w.a]]; if (S && w.a === w.b) { const i = Math.min(S.n - 1, Math.floor(w.q * S.n)); if (i !== S.cur) { S.cur = i; S.pick(i); } }

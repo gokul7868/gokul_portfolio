@@ -1,5 +1,5 @@
 /* A real Rubik's Cube model: 26 pieces, every move is a true layer turn. */
-const HEX = { w: '#ffffff', y: '#ffd21f', r: '#c4122f', o: '#ff5a00', b: '#0046ad', g: '#00853d', k: '#111111' };
+const HEX = { w: '#e6e8ee', y: '#ffd21f', r: '#c4122f', o: '#ff5a00', b: '#0046ad', g: '#00853d', k: '#111111' };
 const AXES = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)];
 // face letter -> [axis, layer, clockwise direction]
 const FACE = { R: [0, 1, -1], L: [0, -1, 1], U: [1, 1, -1], D: [1, -1, 1], F: [2, 1, -1], B: [2, -1, 1] };
@@ -118,12 +118,12 @@ class Cube {
   get solved() { return Object.values(this.sides()).every(l => l.every(s => s.col === l[0].col)); }
 }
 
-/* One WebGL context draws every cube; each result is copied to that cube's own 2D canvas. */
+/* One WebGL canvas. The big cube is shown directly from it; the small resting logo is copied to its own canvas. */
 class Studio {
   constructor() {
     this.r = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     this.r.setPixelRatio(1); this.r.setClearColor(0, 0); this.r.setScissorTest(true);
-    this.w = this.h = 0;
+    this.s = 0;
     const room = new THREE.Scene(), box = new THREE.BoxGeometry(1, 1, 1);
     const add = (lum, sx, sy, sz, x, y, z, side) => {
       const m = new THREE.Mesh(box, new THREE.MeshBasicMaterial({ color: new THREE.Color(lum, lum, lum), side: side || THREE.FrontSide }));
@@ -134,15 +134,16 @@ class Studio {
     const pm = new THREE.PMREMGenerator(this.r);
     this.env = pm.fromScene(room, .03).texture;
   }
-  draw(view) {
-    const { canvas, cube, camera } = view, w = canvas.width, h = canvas.height;
-    if (!w || !h) return;
-    if (w > this.w || h > this.h) this.r.setSize(this.w = Math.max(w, this.w), this.h = Math.max(h, this.h), false);
+  size(s) { if (s !== this.s) this.r.setSize(this.s = s, s, false); }
+  draw(view, direct) {
+    const { canvas, cube, camera } = view, w = direct ? this.s : canvas.width, h = w;
+    if (!w) return;
     cube.scene.environment = this.env;
     this.r.setViewport(0, 0, w, h); this.r.setScissor(0, 0, w, h);
     this.r.render(cube.scene, camera);
+    if (direct) return;
     const c = view.ctx || (view.ctx = canvas.getContext('2d'));
     c.clearRect(0, 0, w, h);
-    c.drawImage(this.r.domElement, 0, this.h - h, w, h, 0, 0, w, h);
+    c.drawImage(this.r.domElement, 0, this.s - h, w, h, 0, 0, w, h);
   }
 }
