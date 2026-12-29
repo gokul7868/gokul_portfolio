@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Portfolio</title>
+<meta name="description" content="Portfolio of a Zoho developer: Creator, CRM, Analytics, People, SalesIQ, databases and websites.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111'/%3E%3Cg%3E%3Crect x='3' y='3' width='8' height='8' rx='2' fill='%23c4122f'/%3E%3Crect x='12' y='3' width='8' height='8' rx='2' fill='%23ffd500'/%3E%3Crect x='21' y='3' width='8' height='8' rx='2' fill='%230046ad'/%3E%3Crect x='3' y='12' width='8' height='8' rx='2' fill='%23fff'/%3E%3Crect x='12' y='12' width='8' height='8' rx='2' fill='%23009b48'/%3E%3Crect x='21' y='12' width='8' height='8' rx='2' fill='%23ff5a00'/%3E%3Crect x='3' y='21' width='8' height='8' rx='2' fill='%230046ad'/%3E%3Crect x='12' y='21' width='8' height='8' rx='2' fill='%23c4122f'/%3E%3Crect x='21' y='21' width='8' height='8' rx='2' fill='%23fff'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script>document.documentElement.classList.add('intro')</script>
+</head>
+<body>
+<header id="top">
+  <a id="logo" href="#home" aria-label="Home"><i></i><b data-c="name"></b></a>
+  <nav aria-label="Sections"><span id="pill" aria-hidden="true"></span>
+    <a href="#home">Home</a><a href="#about">About</a><a href="#skills">Skills</a><a href="#work">Work</a><a href="#method">Process</a><a href="#contact">Contact</a>
+  </nav><span id="line" aria-hidden="true"></span>
+</header>
+
+<main><div id="road">
+ <div id="stage">
+  <div id="panel" aria-hidden="true"></div>
+
+  <section id="home"><div class="grid">
+    <div class="copy">
+      <h1 data-c="headline"></h1>
+      <p class="lead" data-c="intro"></p>
+      <p class="acts"><a class="btn" href="#work">See my work</a><a class="btn line" href="#contact">Contact me</a></p>
+      <ul id="services"></ul>
+    </div>
+    <div class="photo"></div>
+  </div></section>
+
+  <section id="about"><div class="grid">
+    <div class="photo"></div>
+    <div class="copy">
+      <h2 data-c="aboutTitle"></h2>
+      <div class="tabs" id="about-tabs" role="tablist" aria-label="About"></div>
+      <div id="about-text" role="tabpanel"></div>
+      <dl id="facts"></dl>
+    </div>
+  </div></section>
+
+  <section id="skills"><div class="grid">
+    <div class="copy">
+      <h2 data-c="skillsTitle"></h2>
+      <p class="lead" data-c="skillsText"></p>
+      <div id="groups"></div>
+    </div>
+    <div class="talk"><div id="say" aria-live="polite"></div><div class="photo"></div></div>
+  </div></section>
+
+  <section id="work"><div class="grid">
+    <div class="copy">
+      <h2 data-c="workTitle"></h2>
+      <div id="projects"></div>
+    </div>
+    <div class="show"><div class="photo"></div><div id="window"><p><i></i><i></i><i></i><span></span></p><div id="screen"></div></div></div>
+  </div></section>
+
+  <section id="method"><div class="grid">
+    <div class="copy">
+      <h2 data-c="methodTitle"></h2>
+      <p class="lead" data-c="methodText"></p>
+    </div>
+    <div id="track"><div class="photo"></div></div>
+    <ol id="steps"></ol>
+  </div></section>
+
+  <section id="contact"><div class="grid">
+    <div class="copy">
+      <h2 data-c="contactTitle"></h2>
+      <p class="lead" data-c="contactText"></p>
+      <form id="form">
+        <fieldset><legend>What is it about?</legend><div id="topics"></div></fieldset>
+        <label for="f-name">Your name<input id="f-name" name="name" autocomplete="name" required></label>
+        <label for="f-msg">Message<textarea id="f-msg" name="msg" rows="3" required></textarea></label>
+        <p class="acts"><button class="btn" type="submit">Write the email</button><button class="btn line" id="copy" type="button">Copy my address</button></p>
+        <p id="form-note" role="status">Opens your mail app with the message filled in.</p>
+      </form>
+    </div>
+    <div class="photo"></div>
+  </div>
+  <footer>
+    <div class="big"><div id="wordmark" aria-hidden="true"></div><p><span data-c="footerText"></span><br><a class="btn" id="foot-mail"></a></p></div>
+    <div class="cols">
+      <ul id="map" aria-label="Pages"></ul>
+      <ul id="links" aria-label="Elsewhere"></ul>
+    </div>
+    <p><span id="copyright"></span><span id="sample"></span><a href="#home">Back to top</a></p>
+  </footer></section>
+
+  <canvas id="me"></canvas>
+  <div id="veil" aria-hidden="true"></div>
+ </div>
+</div></main>
+
+<div id="intro" aria-hidden="true"></div>
+<div id="bar" aria-hidden="true"><div><i></i></div><b>0%</b></div>
+<canvas id="logo-cube" aria-hidden="true"></canvas>
+
+<script src="js/content.js"></script>
+<script src="lib/three.min.js"></script>
+<script src="js/cube.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
