@@ -32,6 +32,7 @@ const mainEl = $('main'), getY = () => inner ? mainEl.scrollTop : scrollY, setY 
 /* ---------- words from content.js ---------- */
 document.title = C.name + ' | Portfolio';
 $$('[data-c]').forEach(e => e.textContent = C[e.dataset.c]);
+$('#logo b').innerHTML = [...C.name].map(l => `<span>${esc(l)}</span>`).join('');
 $('#services').innerHTML = C.services.map(([a, b]) => `<li><h3>${esc(a)}</h3><p>${esc(b)}</p></li>`).join('');
 $('#facts').innerHTML = C.facts.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('');
 $('#copyright').textContent = `© ${new Date().getFullYear()} ${C.name}`;

@@ -218,3 +218,13 @@ footer>p{display:flex;flex-wrap:wrap;gap:0 32px;align-items:center;justify-conte
 .l .show{align-self:start;padding:0}.l .show .photo{--f:min(var(--vh)*.4,25vw);--pin:0}
 .l #method .grid{grid-template-rows:auto auto auto;padding-bottom:14px}.l #method .copy{padding-bottom:0}.l #method .lead{margin:.2em 0 0}.l #track .photo{--f:max(118px,calc(var(--vh) - 300px));--pin:0;margin:4px 0 0}.l #steps li>div{display:grid;grid-template-columns:1fr 1fr;padding:10px 0}.l #steps p{padding-top:0;margin:0}.l #steps ul{padding-bottom:0}
 @media(prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;animation:none!important}}
+
+/* header as cube tiles: dark body, one sticker per letter and per menu item */
+#logo b{display:flex;gap:3px;padding:3px;background:var(--ink);border-radius:10px}
+#logo b span{display:grid;place-items:center;min-width:27px;height:32px;border-radius:7px;background:#fff;box-shadow:inset 0 -3px 0 #25283a26;font-size:19px;line-height:1;white-space:pre}
+nav{isolation:isolate;gap:3px;background:var(--ink)}
+nav a::after{content:"";position:absolute;inset:0;z-index:-2;border-radius:inherit;background:#fff;box-shadow:inset 0 -3px 0 #25283a26}
+#pill{z-index:-1;box-shadow:inset 0 -3px 0 #25283a33}
+.c #logo b span,.m #logo b span{min-width:23px;height:28px;font-size:16px;border-radius:6px}
+.m nav{background:var(--ink)}
+@media(max-width:350px){#logo b{gap:2px;padding:2px}.m #logo b span{min-width:20px;height:26px;font-size:15px}}
