@@ -100,7 +100,7 @@ nav a:hover{box-shadow:inset 0 0 0 2px var(--c)}nav a[aria-current]{color:var(--
 .fold ul{margin-bottom:.7em}.fold li{padding-left:22px;position:relative}.fold li::before{content:"";position:absolute;left:0;top:.5em;width:10px;height:10px;border-radius:3px;background:var(--ac)}
 .fold .tags{font-weight:600;font-size:15px;padding-bottom:14px;margin:0}
 .show{align-self:center;padding-bottom:16px;display:grid}
-.show .photo{--cut:.4;--f:min(var(--vh)*.44,25vw,400px);}
+.show .photo{--cut:.28;--f:min(var(--vh)*.37,22vw,340px);}
 #window{position:relative;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff}
 #window>p{display:flex;align-items:center;gap:7px;margin:0;padding:0 14px;height:38px;max-width:none;font-size:14px;border-bottom:2px solid var(--ink)}
 #window i{width:11px;height:11px;border-radius:3px;background:var(--ac)}#window span{margin-left:10px}
@@ -189,12 +189,12 @@ footer>p{display:flex;flex-wrap:wrap;gap:0 32px;align-items:center;justify-conte
 .m #services{order:2;margin-top:20px;gap:10px;grid-template-columns:minmax(0,1fr)}.m #services li{position:relative;padding:12px 14px 12px 50px}.m #services li::before{position:absolute;left:14px;top:14px}
 .m .acts{flex-wrap:nowrap;gap:10px}.m .acts .btn{flex:1;justify-content:center;padding:0 8px;white-space:nowrap}
 /* about, work, process: he stands behind the card */
-.m #about .copy{display:contents}.m #about h2{margin:14px 0 8px;order:-1}.m #about .photo{--cut:.34}.m #facts{gap:0 18px}.m #facts div{padding:7px 0}
-.m #work .copy{display:contents}.m #work h2{margin:14px 0 4px;order:-2}.m .show{order:-1;padding:0}.m .show .photo{--cut:.45}
+.m #about .copy{display:contents}.m #about h2{margin:14px 0 8px;order:-1}.m #about .photo{--cut:.22}.m #facts{gap:0 18px}.m #facts div{padding:7px 0}
+.m #work .copy{display:contents}.m #work h2{margin:14px 0 4px;order:-2}.m .show{order:-1;padding:0}.m .show .photo{--cut:.3}
 @media(max-width:599px){.m #work h2{margin:0;grid-area:1/1;font-size:clamp(24px,7.4vw,40px);max-width:min-content;align-self:start;padding-top:16px}.m .show{grid-area:1/1}.m .show .photo{justify-self:end;margin:8px 4px 0 0}.m .fold{padding-top:10px}.m .fold .name{font-size:18px;flex-wrap:wrap;gap:0 12px;margin-bottom:.4em}.m .fold p{line-height:1.42}}
 .m #method .photo{margin:6px 0 0}
 /* skills: he and the bubble stay, the skills pass below */
-.m .talk{order:-1;grid-template-columns:auto minmax(0,1fr);gap:16px;padding-top:10px;align-items:center}.m #skills .photo{--pin:1;--cut:.14;grid-column:1}.m #say{grid-area:1/2;margin:0;min-height:128px;padding:12px 14px;font-size:15px}
+.m .talk{order:-1;grid-template-columns:auto minmax(0,1fr);gap:16px;padding-top:10px;align-items:center}.m #skills .photo{--pin:1;--cut:.1;grid-column:1}.m #say{grid-area:1/2;margin:0;min-height:128px;padding:12px 14px;font-size:15px}
 .m #say::after{left:-10px;bottom:auto;top:44%;border-width:0 0 2px 2px}
 .m #skills .copy{padding-top:14px}.m #skills .lead{margin:.3em 0 .8em}
 @media(max-width:350px){.m #say{font-size:14px;padding:10px 11px;line-height:1.35}.m #say b{font-size:16px}}

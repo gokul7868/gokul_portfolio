@@ -158,7 +158,7 @@ const born = { line: 0, fill: 0 };            // the first drawing, right after 
 /* ---------- layout: how much scroll each section gets ---------- */
 const main = $('main'), stage = $('#stage'), panel = $('#panel'), veil = $('#veil'), pill = $("#pill"), line = $("#line");
 /* phones: the portrait takes whatever height the words leave free. [smallest px, largest share of the width] */
-const FIT = { home: [230, .98], about: [230, .8], skills: [150, .52], work: [180, .62], method: [150, .62] };
+const FIT = { home: [230, .98], about: [195, .7], skills: [150, .52], work: [145, .5], method: [150, .62] };
 function fitPhotos() {
   for (const s of secs) {
     const p = s.querySelector('.photo'), g = s.firstElementChild, rule = is('m') && FIT[s.id];
