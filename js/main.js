@@ -40,15 +40,8 @@ $('#links').innerHTML = `<li><a href="mailto:${esc(C.email)}">${esc(C.email)}</a
 $("#foot-mail").textContent = "Email me"; $("#foot-mail").href = "mailto:" + C.email;
 $('#map').innerHTML = links.map((a, i) => `<li><a href="#${ids[i]}" style="--c:${ids[i] === 'home' ? '#fff' : rgb(ids[i] === 'about' ? [70, 128, 240] : ids[i] === 'work' ? [226, 48, 72] : ids[i] === 'method' ? [24, 160, 92] : THEME[ids[i]].rgb)}">${a.textContent}</a></li>`).join('');
 
-/* footer: the name on cube tiles, which tip towards your pointer */
-{
-  const box = $('#wordmark'), cols = [['#d93a49', '#fff'], ['#ffdc5c', '#25283a'], ['#3574e2', '#fff'], ['#ff8038', '#25283a'], ['#17874c', '#fff'], ['#e8ebf2', '#25283a']];
-  box.innerHTML = [...C.name].map((l, i) => `<span style="--c:${cols[i % 6][0]};--t:${cols[i % 6][1]}">${esc(l)}</span>`).join('');
-  const set = (s, v) => { s.style.setProperty('--up', -v * 14 + '%'); s.style.setProperty('--ro', v * -8 + 'deg'); };
-  box.style.setProperty('--len', Math.max(4, C.name.length));
-  for (const t of ['pointermove', 'pointerdown']) $('footer').addEventListener(t, e => { if (!calm) [...box.children].forEach(s => { const r = s.getBoundingClientRect(); set(s, clamp(1 - Math.hypot(e.clientX - r.left - r.width / 2, (e.clientY - r.top - r.height / 2) * .7) / (r.width * 1.7))); }); });
-  $('footer').addEventListener('pointerleave', () => [...box.children].forEach(s => set(s, 0)));
-}
+/* footer: the name, cut into cube tiles by the stylesheet */
+$("#wordmark").textContent = C.name; $("#wordmark").style.setProperty("--len", Math.max(4, C.name.length));
 
 /* ---------- parts that move on with the scroll: tabs, projects, steps ---------- */
 const seq = {};                               // id -> { n, pick(i) }
